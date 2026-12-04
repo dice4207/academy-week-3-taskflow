@@ -1,17 +1,26 @@
-// Task shape: { id: string, title: string, status: 'todo' | 'done' }.
+﻿// Task shape: { id: string, title: string, status: 'todo' | 'done' }.
 export function addTask(tasks, title, id) {
-  // TODO: Validate inputs and return an array with the new task appended.
-  return tasks;
+  const trimmedTitle = typeof title === 'string' ? title.trim() : '';
+  if (!trimmedTitle || trimmedTitle.length > 120 || typeof id !== 'string' || !id.trim()) {
+    return tasks;
+  }
+  if (tasks.some(task => task.id === id)) return tasks;
+
+  return [...tasks, { id, title: trimmedTitle, status: 'todo' }];
 }
+
 export function filterByStatus(tasks, status) {
-  // TODO: Support all, todo, and done.
-  return tasks;
+  return status === 'all' ? tasks : tasks.filter(task => task.status === status);
 }
+
 export function completeTask(tasks, id) {
-  // TODO: Return a new array with the matched task completed.
-  return tasks;
+  const index = tasks.findIndex(task => task.id === id);
+  if (index === -1 || tasks[index].status === 'done') return tasks;
+
+  return tasks.map((task, position) => position === index ? { ...task, status: 'done' } : task);
 }
+
 export function getStats(tasks) {
-  // TODO: Return { total, todo, done }.
-  return { total: tasks.length, todo: 0, done: 0 };
+  const done = tasks.filter(task => task.status === 'done').length;
+  return { total: tasks.length, todo: tasks.length - done, done };
 }
